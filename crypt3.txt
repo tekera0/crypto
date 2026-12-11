@@ -20,7 +20,7 @@ Attached to: Internal Network
 Name: LabNetwork
 Click OK.
 Repeat the same steps for the Ubuntu VM.
-
+make it host only from nat inside network adaptor 
 
 Step 1: Prepare the Offline Network
 We need two machines to communicate locally without internet access.
