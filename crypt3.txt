@@ -1,0 +1,117 @@
+Experiment 3: 
+Initiate an SSH session between two local systems or virtual machines. Capture traffic using Wireshark and analyse the session key exchange, encryption setup, and user authentication.
+REQUIREMENTS: 24 
+Two systems on the same local network or host-only VM network 
+
+Example: VM1 (client), VM2 (server) 
+OpenSSH installed 
+Wireshark installed on either: 
+
+the client machine, or 
+the server machine, or 
+a third machine capturing traffic (optional)
+Follow these steps for BOTH Kali Linux and Ubuntu VMs.
+Open Oracle VirtualBox.
+Select your Kali Linux VM.
+Click Settings → Network.
+Under Adapter 1:
+Enable Network Adapter: ✓
+Attached to: Internal Network
+Name: LabNetwork
+Click OK.
+Repeat the same steps for the Ubuntu VM.
+
+
+Step 1: Prepare the Offline Network
+We need two machines to communicate locally without internet access.
+Configure your two VMs: Kali Linux and Ubuntu
+Example network:
+✓ VM1 – Kali Linux (Client)
+✓ VM2 – Ubuntu (Server)
+Check both VM IP addresses using the ifconfig command
+Step 2: Enable SSH Service on Server Machine 
+Start the ssh service using below command 
+
+              sudo /etc/init.d/ssh start 
+
+Check Listening port using 
+
+              netstat -tlnp | grep 22 
+
+
+
+
+You will see below output 
+
+ tcp 0 0 0.0.0.0:22 0.0.0.0:* LISTEN 
+
+
+Step 3: Start Wireshark on Kali Linux 
+We will capture traffic from the client side (Kali).
+
+Open Wireshark 
+
+Select interface: 
+
+          Usually eth0 
+          It will start capturing packets 
+
+
+
+Step 4: From Kali Initiate SSH Connection to Ubuntu 
+
+Run the below command in Kali Linux Terminal 
+
+                 ssh Ubuntu_username@<Ubuntu IP> 
+
+It will prompt you to enter the password. Then enter the password. 
+
+Now you are inside the Ubuntu Virtual Machine (Means you are able to access the Ubuntu VM from Kali Linux through SSH Connection)
+
+Run the below commands to generate encrypted traffic 
+
+     hostname 
+        ls 
+       id 
+       whoami 
+                uname –a 
+
+Then Exit 
+        Exit
+
+
+
+Step 5: Stop Wireshark and Analyze the SSH packets captured in Wireshark 
+
+Apply Filter 
+
+        tcp.port==22 
+You should below packets such as 
+tcp 3 way handshaking packets(Syn, Syn+Ack, Ack) 
+Client Protocol, Server protocol 
+Key Exchange Init 
+Diffie Hellman Group Exchange 
+Encrypted Packets… 
+
+Expand all the packets
+
+
+TCP 3-Way Handshake: Packets 1339, 1340, and 1341 show the initial SYN, SYN-ACK, and ACK messages establishing the TCP connection on port 22 between your Kali client (192.168.56.129) and your Ubuntu server (192.168.56.130).
+Protocol Negotiation: Packets 1342 and 1344 show the client and server sharing their software versions and agreeing to use SSHv2 (SSH-2.0-OpenSSH_10.2p1 Debian-3 for the client, and SSH-2.0-OpenSSH_8.9p1 Ubuntu-3ubuntu0.14 for the server).
+Key Exchange Setup: Packets 1346 and 1349 are the Key Exchange Init messages where both machines exchange lists of their supported cryptographic algorithms.
+Diffie-Hellman & Encryption: Packet 1350 shows the client initiating the Diffie-Hellman Key Exchange, and packet 1351 shows the server replying and generating the New Keys. At the end of packet 1351, you can see it transitions to an Encrypted packet, proving the secure tunnel is successfully established.
+
+1. Key Exchange Init Analysis (image_8ae01a.jpg)
+Purpose: This packet (1346) is where the client and server negotiate which cryptographic algorithms they will use to secure the session.
+What to note for your report: By expanding the SSH Protocol section, you can see that the chosen encryption method is chacha20-poly1305@openssh.com and the chosen key exchange method is sntrup761x25519-sha512@openssh.com. This proves that before any keys are actually generated, both sides must agree on the mathematical rules they will use.
+
+
+
+2. Diffie-Hellman Key Exchange (image_8add2d.png)
+Purpose: This packet (1350) represents the actual execution of the agreed-upon key exchange method.
+What to note for your report: You can see the Key Exchange section is actively using the sntrup761x25519-sha512@openssh.com method. During this phase, the client and server are sharing mathematical parameters (public keys) over the open network to independently calculate a shared secret session key, without ever transmitting the secret key itself.
+
+
+3. Encrypted Session Established (image_8adcd1.jpg)
+Purpose: This packet (1351) shows the immediate result of the successful key exchange.
+What to note for your report: At the bottom of the SSH Protocol details, you can clearly see the field labeled Encrypted Packet, containing unreadable hexadecimal data (e.g., 820f0c7...). This demonstrates that the New Keys have been successfully generated and applied. From this point forward in the capture, all commands you typed (like whoami or ls) and their outputs are completely hidden within these encrypted payloads, fulfilling the primary security objective of SSH.
