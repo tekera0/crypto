@@ -1,0 +1,79 @@
+Experiment 5: Simulate an ARP spoofing attack in a controlled local network using tools like arpspoof or Ettercap. Capture the ARP traffic with Wireshark to observe the malicious ARP replies and analyze how the attacker intercepts traffic (Man-in-the-Middle).
+
+1. Aim
+To simulate an ARP spoofing attack in a controlled local network using Ettercap, capture ARP traffic using Wireshark, observe malicious ARP replies, and understand how an attacker can perform a Man-in-the-Middle (MITM) attack.
+2. Software Requirements
+Kali Linux
+Ettercap
+Wireshark
+Two virtual machines or computers connected to the same isolated virtual network.
+Root/sudo privileges.
+3. Theory
+ARP (Address Resolution Protocol) is used to map an IP address to its corresponding MAC address in a local network.
+For example:
+Device
+IP address
+MAC address
+Attacker (Kali)
+192.168.1.10
+AA:AA:AA:AA:AA:AA
+Victim
+192.168.1.20
+BB:BB:BB:BB:BB:BB
+Gateway
+192.168.1.1
+CC:CC:CC:CC:CC:CC
+
+ARP Spoofing is an attack in which an attacker sends forged ARP messages to associate their MAC address with another device's IP address.
+As a result, network traffic intended for another device may be redirected through the attacker's machine.
+Man-in-the-Middle (MITM): The attacker positions themselves between two communicating devices and may be able to observe or manipulate traffic, depending on the protocols and encryption used.
+4. Procedure
+Use an isolated lab network only
+Step 1: Set up the lab network
+Start Kali Linux.
+Start another virtual machine to act as the victim.
+Connect both machines to the same isolated virtual network.
+Identify the IP addresses of both machines.
+In Kali Linux, open the terminal and execute:
+ip addr
+To identify the default gateway:
+ip route
+Display the ARP table
+ip neigh
+
+Record the IP addresses and MAC addresses of the lab machines.
+
+Step 2: Check Ettercap installation
+Open the Kali terminal.
+Check whether Ettercap is installed:
+ettercap --version
+If it is not installed:
+sudo apt update
+sudo apt install ettercap-graphical
+Step 3: Start Wireshark
+Open Wireshark.
+2. Select the network interface connected to the isolated lab network.
+3. Start packet capture.
+4.  Enter the following display filter:
+arp
+
+
+
+
+
+Step 4: Start Ettercap
+Open Ettercap with administrator privileges:
+sudo ettercap -G
+The Ettercap graphical interface will open.
+
+Step 5: Select the network interface
+Open the Sniff menu.
+Select Unified Sniffing.
+Choose the network interface connected to your isolated lab network.
+Click OK.
+Step 6: Identify hosts
+Select Hosts from the menu.
+Select Scan for hosts.
+After scanning, select Hosts List.
+Observe the discovered IP and MAC addresses.
+Identify the lab victim and gateway.
