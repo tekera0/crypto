@@ -46,6 +46,14 @@ You will see below output
  tcp 0 0 0.0.0.0:22 0.0.0.0:* LISTEN 
 
 
+Install OpenSSH Server:
+sudo apt update
+sudo apt install openssh-server -y
+Verification: The installation finishes without errors and returns you to the terminal prompt. (Once installed, switch Adapter 1 back to Internal Network → LabNetwork.)
+Start and verify the SSH service:
+sudo systemctl enable --now ssh
+sudo ss -tlnp | grep 22
+
 Step 3: Start Wireshark on Kali Linux 
 We will capture traffic from the client side (Kali).
 
