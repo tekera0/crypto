@@ -1,0 +1,57 @@
+2. Simulate a TCP communication session in a closed internal network using Netcat. Use one machine (Kali) as a TCP client and another machine (Ubuntu) as a TCP server. Capture the TCP traffic with Wireshark to observe the TCP three-way handshake, data exchange, and connection termination. 
+Step 1: Check IP addresses of kali Linux and Ubuntu VM using ifconfig command and then check each vm is reachable using ping <ip addr> command. 
+Step 2: 
+Open Wireshark in kali linux 
+Select the internal network interface (e.g., eth0 or ens33). 
+Apply filter: 
+
+tcp.port==5000
+
+Step3 : Start a tcp server on Ubuntu. 
+Before using the below command for netcat.. apply the rules using ufw to allow port no 5000 
+sudo su 
+ufw allow 5000 
+nc -lvp 5000 
+# this command waits for tcp connection 
+
+Step 4: Connect from kali (TCP Client) 
+nc -v <Ubntu IP> 5000 
+Connection successful.. 
+Step 5: Type below messages 
+In Kali terminal: 
+hello ubuntu 
+
+In Ubuntu terminal: 
+hello kali 
+
+
+Step 6: Observe Wireshark in Kali linux 
+1. TCP 3-Way Handshake 
+SYN → from Kali to Ubuntu 
+SYN/ACK → Ubuntu replies
+ACK → Kali acknowledges 
+2. TCP Data Packets 
+Packets marked as: 
+[TCP segment data] 
+with your messages inside. 
+3. TCP Connection Termination 
+When you close both nc sessions, you will see: 
+FIN
+ACK 
+FIN/ACK 
+ACK 
+Step 7: Close the connection in both terminal using <CTRl-C>
+
+
+1. The TCP 3-Way Handshake (Connection Setup) Before any data can be sent, TCP requires both computers to synchronize and agree to talk. This happens in the first three packets of your new session:
+Packet 1944 (SYN): Kali (.129) says to Ubuntu (.130), "I would like to open a connection with you on port 5000."
+Packet 1945 (SYN, ACK): Ubuntu replies, "I acknowledge your request, and I am also ready and willing to open this connection."
+Packet 1946 (ACK): Kali replies, "I acknowledge that you are ready. Let's start talking."
+2. Data Exchange (The Messages) Once the connection is open, your messages are transmitted. Look at the packets labeled [PSH, ACK] (Push and Acknowledge). The PSH flag tells the receiving computer to push this data up to the application (Netcat/the terminal) immediately so you can read it.
+Packet 1989: This packet has a length of 13 (Len=13), which perfectly matches the message "hello ubuntu" plus a hidden "newline" character when you pressed Enter.
+Packet 2006: This packet has a length of 11 (Len=11), which represents your "hello kali" reply.
+The Key Takeaway: If you were to click on packet 1989 or 2006 in Wireshark and look at the raw data at the bottom of the screen, you would be able to read "hello ubuntu" in plain English. Unlike your previous SSH experiment—which scrambled the data into unreadable hex codes—Netcat sends everything in completely unencrypted cleartext.
+3. Connection Termination (Teardown) When you pressed Ctrl+C, the computers didn't just drop the connection; they politely closed it down to ensure no data was lost in transit.
+Packet 2092 (FIN, ACK): Kali tells Ubuntu, "I am finished sending data (FIN)."
+Packet 2093 (FIN, ACK): Ubuntu acknowledges this, and says, "I am also finished sending data."
+Packet 2094 (ACK): Kali acknowledges Ubuntu's closure. The connection is now completely terminated.
